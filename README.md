@@ -1,0 +1,84 @@
+# Pusula — Adaptif YDS çalışma koçu
+
+Türkçe Next.js / TypeScript uygulaması. Günlük plan ana ekrandır. Planlama ve tekrar motoru ücretli API veya LLM kullanmaz.
+
+## Hazır yerel sürümü açma
+
+Bu teslimde `out/` üretim çıktısı da hazırdır. Windows'ta `BASLAT.cmd` dosyasını çift tıklayın. Tarayıcıda `http://localhost:3000` açılır. Sunucunun çalışması için açılan terminali açık bırakın; Ctrl+C ile durdurabilirsiniz. Node.js sisteminizde yoksa başlatıcı bu bilgisayardaki Codex Node.js konumunu kullanır. Başka bilgisayara taşırken Node.js 22+ kurun. İlk açılışta kendi profilinizi oluşturun veya açıkça işaretlenmiş örnek alanı keşfedin. Yeni bağımlılık indirmeden bu hazır sürüm çalıştırılabilir.
+
+Uygulama yerelde veya GitHub Pages üzerinde statik olarak çalışır. GitHub Pages kurulumu `GITHUB-PAGES.md` dosyasında açıklanır. Bağlantılı kaynaklar açılırken internet gerekir. Ana çalışma verileri kullandığın tarayıcıda kalır; kod deposunda kişisel profil bulunmaz.
+
+## Mimari ve geliştirme sırası
+
+1. Müfredat, kaynak kökeni ve ön koşullar: `src/lib/catalog.ts`.
+2. Saf ve deterministik planlama / değerlendirme servisleri: `src/lib/services.ts`.
+3. Başlangıç profili → günlük görev → harici kaynak → sonuç girişi → hâkimiyet → yeniden planlama.
+4. Aynı veriyle takvim, kısa test, kelime, yanlış defteri, haftalık rapor ve grafikler.
+5. Supabase Auth, atomik sürüm kontrollü kayıt ve RLS; testler ve statik üretim çıktısı.
+
+Arayüz Next.js App Router, Tailwind CSS, shadcn/ui yaklaşımındaki yerel Button/CVA bileşeni, Lucide ve Recharts kullanır. Sunucuya bağlı Next.js özelliği gerekmediğinden `output: export` ile Sites ve Vercel'e uygundur. Bağlantı kurulduğunda bulut kalıcılığı Supabase PostgreSQL'dedir; sunucu sırrı istemciye gönderilmez. `NEXT_PUBLIC_SUPABASE_ANON_KEY` RLS ile kullanılan herkese açık proje anahtarıdır. Service role anahtarı kullanmayın.
+
+## Yerelde başlatma
+
+Node.js 22+ ve pnpm 11.25+ gerekir.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Tarayıcıda http://127.0.0.1:3000 adresini açın. Supabase değişkenleri yoksa yerel modda profilinizi oluşturabilirsiniz. Bu mod gerçek hesap kaydı veya cihazlar arası senkronizasyon yapmaz. Parola toplamaz. Profil ve ilerleme tarayıcı localStorage alanında tutulur; tarayıcı verilerini temizlemek bunları siler. Profil sayfasından JSON yedeği indirilebilir.
+
+“Örnek çalışma alanını keşfet” ayrı `demo` alanını açar; sonuçlar ve başlangıç ölçümleri açıkça örnektir. Gerçek yerel alan ve her Supabase kullanıcısı ayrı tutulur. Demo hiçbir zaman buluta yazılmaz. Kelime başlangıç seti ve özgün alıştırmalar eğitim içeriğidir; bunlar geçmiş çalışma kaydı olarak sayılmaz.
+
+## Supabase kurulumu
+
+1. Bir Supabase projesi oluşturun. `.env.example` dosyasını `.env.local` olarak kopyalayın ve proje URL'si ile anon/publishable anahtarı girin.
+2. Supabase CLI ile projenizi bağlayıp `supabase db push` çalıştırın veya `supabase/migrations/202612050001_coach.sql` dosyasını SQL Editor'da çalıştırın.
+3. `supabase/seed.sql` dosyasını SQL Editor'da çalıştırın. Demo kişisel sonuçları içermez. Kaynak değişince `pnpm exec tsx scripts/seed.ts` ile yeniden üretin.
+4. Authentication → URL Configuration altında Site URL ve izinli redirect URL'lerini yerel adresiniz ve üretim alan adınızla ayarlayın. E-posta doğrulamasını açık tutun; üretim için SMTP yapılandırın.
+5. Uygulamayı yeniden derleyin. “Hesabım” üzerinden kayıt olun, e-postanızı doğrulayın, giriş yapın ve profil oluşturun.
+
+Bağlı bir Supabase projesi veya bu projeye ait anahtarlar bu teslim sırasında sağlanmadı. Bu nedenle canlı kayıt, e-posta, PostgreSQL RPC ve iki kullanıcı arasında izolasyon yürütülerek doğrulanmış değildir. SQL testleri bunun için sağlanmıştır. Yerel moddaki çalışmayı bulut testi yerine saymayın.
+
+### Veritabanı
+
+Auth Users + public Users, UserProfiles, StudyPreferences, Topics, TopicPrerequisites, Resources, UserResources, StudyPlans, DailyTasks, TaskCompletions, Vocabulary, VocabularyReviews, Questions, Exams, ExamAttempts, ExamAnswers, MistakeNotebook, TopicMastery, RevisionSchedule ve WeeklyReports snake_case tablolarla modellenmiştir.
+
+`app_states` etkileşimli uygulamanın kanonik tek kullanıcı snapshot'ını saklar. `save_coach_state` SECURITY INVOKER RPC'si snapshot'ı ve ilişkili okuma tablolarını tek transaction'da günceller. Sürüm karşılaştırması iki sekmenin sessizce birbirini ezmesini engeller; çakışmada yenileme istenir. Her kullanıcı tablosunda `auth.uid() = user_id` USING + WITH CHECK politikası vardır. Katalog yalnızca okunur. Cevap tablosu, iç testlerde cevabın tamamını değil tür bazında sonuçları saklar; yanlış soru ayrıntısı defterdedir. Analitik gösterge tablosu bir öğrenci ölçme standardı değildir.
+
+## Planlama davranışı
+
+Öncelik: %35 eğitsel önem + %30 bilgi eksikliği + %18 tekrar ihtiyacı + %10 sınav yakınlığı × eksiklik; hedef puana göre zorluk katkısı, kullanıcı bildirdiği zayıflık, soru süresi katkısı ve son 7 gün çalışma azaltımı. Bunlar kalibrasyonu yapılmamış, açıklanabilir eğitim varsayımlarıdır. Grammar sıklığına ait doğrulanmış istatistik değildir.
+
+Ön koşullar en az %50 ölçülen gösterge gerektirir. Tekrar zamanı gelen konudan sonra Vocabulary / Grammar / soru türü çeşitliliği korunur. Günlük yeni görev sayısı en fazla 5'tir; yüksek süre kapasitesinin tamamını doldurmak zorunlu değildir. Tamamlanan görevler saklanır; yeni görevler kalan tahmini süre bütçesi içinde seçilir. Kullanıcı süreyi zaten tamamladığı görevlerin altına düşürürse geçmiş silinmez, yeni görev eklenmez. Gerçekte harcanan süre analitikte kullanılır; kapasite tahmini görev süreleriyle sınırlandırılır. Çalışma kaçırıldığında görevler topluca taşınmaz. Günlük kimlikler tarih+konu+türden türetilir; tekrar tamamlamak etkisizdir.
+
+Hâkimiyet soru başarısı ve zamana bağlı unutma ile hesaplanır. Son ölçümler ağırlıklıdır; en fazla 20 eski sorunun ağırlığı taşınır. Video izlemek ve öznel anlama puanı tek başına hâkimiyet üretmez. Yetersiz ölçümler işaretlenir. Son tam deneme veya kullanıcının beyanı gösterilir; kısa test başarı yüzdesi YDS puanı olarak sunulmaz.
+
+Gelecek takvim aynı bugünkü bilgiyle bir öngörüdür; gelecekte başarı varsaymaz. Haftalık rapor her girişte son 7 gün için hesaplanır; bulut kaydında o haftanın snapshot'ı yazılır. Uygulama kapalıyken rapor üretme / e-posta gönderme işi zamanlayıcısı bu sürümde yoktur.
+
+## İçerik ve kaynaklar
+
+- 2026 ÖSYM YDS/1 kılavuzu: 80 soru, 180 dakika ve doğru cevaplara dayalı değerlendirme.
+- 5 Temmuz 2025 İngilizce kitapçığı: 11 soru türü, bölüm numara aralıkları; yalnızca bu oturumun gözlemidir. Grammar konularına özgü görülme sıklığı bilinmiyor.
+- British Council B1–B2 grammar ve UEfAP akademik kelime alıştırmaları: bağlantılar 5 Aralık 2026 tarihinde kontrol edildi.
+- Telifli ÖSYM ve kurs metinleri kopyalanmaz. Yalnız dış bağlantılar kullanılır. Sahte video bağlantısı eklenmez.
+- İç bankada 16 özgün, açıklamalı alıştırma vardır. Tam 80 soruluk izinli YDS denemesi yoktur; bu boşluk sahte bir denemeyle doldurulmaz. Kısa testler standart seviye ölçümü değildir ve havuz tekrar edebilir.
+- Kişisel kaynaklar kullanıcı URL'si ve konu eşleşmesiyle görevlerde öncelik kazanır. Kursun içerik ağacı otomatik çekilmez; kullanıcı bölüm sürelerini ve konu eşleşmesini belirtir.
+
+## Test ve derleme
+
+```sh
+pnpm test
+pnpm typecheck
+pnpm build
+supabase test db
+```
+
+`tests/planner.test.ts`: hedef, kapasite, kaçırılmış gün, düşük/yüksek başarı, ön koşullar, tekrar tarihleri, süre, idempotency ve JSON round-trip. `supabase/tests/rls.sql`: iki hesap, okuma/yazma izolasyonu ve eski sürüm kayıt engeli. Son test Supabase local stack veya bağlı test veritabanı gerektirir. Üretim veritabanı üzerinde çalıştırmayın.
+
+Vercel'de framework Next.js seçin, iki ortam değişkenini girin ve deploy edin. Sites statik yayını `out/` klasörünü kullanır. Çıktıdaki Supabase ortam değişkenleri build anında gömülür; bağlantıyı değiştirdiğinizde tekrar build gerekir.
+
+## Kaynak rehberi güncellemesi
+
+Kullanıcının kaynak rehberine göre 26 kaynak ve 6 yeni kelime listesi eklendi. Boş başlangıç alanında 94 farklı kart vardır. Liste seçimi, kaynak kökeni, ana kaynak tercihi, günlük 12 yeni kelime sınırı ve ilerlemeyi koruyan içerik güncellemesi desteklenir. Ayrıntılar `KAYNAK-OZELLESTIRME.md` dosyasında. Test sayısı bu güncellemede 25 oldu.

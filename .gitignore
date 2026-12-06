@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+.openai/
+.vercel/
+backups/
+*.log
+.sites-runtime/
+*.tsbuildinfo

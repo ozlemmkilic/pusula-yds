@@ -1,0 +1,9 @@
+'use client';
+import { useState } from 'react';
+import type { State } from '@/lib/types';
+import { parseBackup } from '@/lib/backup';
+import { Button } from './ui/button';
+export function BackupRestore({onRestore}:{onRestore:(s:State)=>Promise<boolean>}){
+ const [candidate,setCandidate]=useState<State|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ return <section className="card"><h3>Önceki cihazından veya adresinden devam et</h3><p>Eski uygulamada Profil → Verilerimi indir ile aldığın JSON yedeğini burada açabilirsin. Dosya bu tarayıcıda okunur. Bulut hesabın bağlıysa yalnızca aktarımı onayladığında hesabına kaydedilir.</p><label className="field"><span>Pusula yedek dosyası (.json)</span><input type="file" accept=".json,application/json" disabled={busy} onChange={async e=>{const file=e.target.files?.[0];setCandidate(null);setError('');if(!file)return;try{if(file.size>10*1024*1024)throw Error('Dosya en fazla 10 MB olabilir.');setCandidate(parseBackup(await file.text()));}catch(err){setError((err as Error).message);}e.target.value='';}}/></label>{error&&<p className="error" role="alert">{error}</p>}{candidate&&<div><p><strong>{candidate.profile?.name||'Profil oluşturulmamış'}</strong> · {candidate.completions.length} tamamlanan görev · {candidate.words.length} kelime · {candidate.attempts.length} değerlendirme</p><p>Bu aktarım mevcut çalışma alanının yerine yedekteki verileri koyar. Mevcut ilerlemen varsa önce kendi yedeğini indir.</p><div className="button-row"><Button disabled={busy} onClick={async()=>{setBusy(true);try{if(await onRestore(candidate))setCandidate(null);}finally{setBusy(false);}}}>{busy?'Aktarılıyor…':'Onayla ve yedekten devam et'}</Button><Button disabled={busy} variant="outline" onClick={()=>setCandidate(null)}>Vazgeç</Button></div></div>}</section>;
+}
