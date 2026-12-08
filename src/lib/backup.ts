@@ -22,5 +22,9 @@ export function parseBackup(raw:string):State{
  if(!list(s.attempts,a=>text(a.id)&&text(a.name)&&date(a.date)&&number(a.minutes,600)&&typeof a.full==='boolean'&&['external','internal'].includes(String(a.source))&&list(a.rows,r=>text(r.topicId)&&integer(r.correct)&&integer(r.wrong)&&integer(r.blank))))fail();
  if(!list(s.mistakes,m=>['id','topicId','type','prompt','answer','correct','explanation','cause'].every(k=>text(m[k]))&&date(m.date)&&date(m.due)&&integer(m.stage,4)))fail();
  if(s.preferredResources!==undefined&&(!object(s.preferredResources)||!Object.entries(s.preferredResources).every(([key,value])=>['grammar','vocabulary','reading','practice','reference'].includes(key)&&text(value))))fail();
+ if(s.vocabularySettings!==undefined&&(!object(s.vocabularySettings)||!integer(s.vocabularySettings.sessionSize,500)||s.vocabularySettings.sessionSize===0))fail();
+ if(s.vocabularyTests!==undefined&&!list(s.vocabularyTests,t=>text(t.id)&&date(t.date)&&integer(t.correct)&&integer(t.total)&&Number(t.correct)<=Number(t.total)&&strings(t.wordIds)&&object(t.answers)&&Object.values(t.answers).every(text)&&number(t.minutes,600)))fail();
+ if(s.essentialImport!==undefined&&(!object(s.essentialImport)||!text(s.essentialImport.filename)||!integer(s.essentialImport.count,5000)||!date(s.essentialImport.date)))fail();
+ if(!(s.words as Record<string,unknown>[]).every(w=>['notebookNote','personalExample','essentialMeaning'].every(k=>w[k]===undefined||text(w[k]))&&(w.learnedAt===undefined||date(w.learnedAt))))fail();
  return upgradeContent(s as unknown as State);
 }

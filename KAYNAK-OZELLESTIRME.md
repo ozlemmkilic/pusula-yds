@@ -8,9 +8,9 @@ Kaynak belge: kullanıcı tarafından sağlanan `YDS_Kaynak_Rehberi.docx`. Belge
 
 Her kayıtta sağlayıcı, URL, konu eşleşmesi, oturum süresi, seviye, erişim durumu, kontrol tarihi ve kullanım notu bulunur. Süreler ve seviye uyumu Pusula'nın çalışma önerisidir; kaynağın toplam video/PDF uzunluğu olarak sunulmaz.
 
-- A1/A2 veya beyan edilen başlangıç puanı 55'in altındaysa temel grammar ve Oxford yönlendirmesi öne çıkar. Bu 55 sınırı belgede önerilen pedagojik başlangıç eşiğidir; doğrulanmış seviye tahmini değildir.
-- Temel sonrası Akın Dil kelime PDF'si, konuya özel kalıplar ve reading desteklenir.
-- Kullanıcı her beceri için ana kaynağını seçebilir. İlişkili görevler yeniden hesaplanır; sahip olduğu kişisel kaynak önceliklidir.
+- A1/A2 veya beyan edilen başlangıç puanı 55'in altındaysa temel grammar öne çıkar. Bu 55 sınırı belgede önerilen pedagojik başlangıç eşiğidir; doğrulanmış seviye tahmini değildir.
+- Kelime görevleri kullanıcının tercihiyle her seviyede Akın Dil Essential Word List kaynağına sabitlenmiştir. Diğer kelime kaynakları destek bağlantıları olarak kalır.
+- Kullanıcı kelime dışındaki becerilerde ana kaynağını seçebilir. İlişkili görevler yeniden hesaplanır; sahip olduğu kişisel kaynak önceliklidir.
 - Angora arşivi üyelik gerektirir; otomatik varsayılan yapılmaz.
 - YouTube kanallarının içerikleri bu araçla incelenemedi. Akın Dil, Remzi Hoca ve Zafer Hoca kanal başlıkları bulundu; Sınav Kampı bağlantısı açılamadı. Dördü de içerik doğrulaması tamamlanmadığı belirtilerek eklenmiştir ve kullanıcı seçmedikçe görevlere atanmaz.
 - Oxford doğrudan sayfası açılamadı. Boğaziçi WASC kaynak sayfasındaki Oxford PDF bağlantısı kontrol edildi; bu sayfa kullanılır.
@@ -25,10 +25,16 @@ Akın Dil, YDS Matik ve Efedil'den yalnızca küçük başlık seçkileri kullan
 
 ## İlerleme ve tekrar
 
-İçerik sürümü 2, eski kaydı okurken yeni başlıkları ekler. Kullanıcının kart kimliği, kendi anlam/cümlesi, tekrar sayısı, tekrar aşaması ve sonraki tarihi korunur. Aynı kelime büyük/küçük harf ve boşluk farklarıyla tekrar eklenmez. Günlük yeni kart sınırı bütün listeler için toplam 12'dir. Bu sınıra ulaşılsa da zamanı gelen eski tekrarlar gizlenmez. Liste bazında seçim, arama ve kişisel kart ekleme vardır.
+İçerik sürümü 3, eski kaydı okurken yeni başlıkları ekler. Kullanıcının kart kimliği, kendi anlam/cümlesi, tekrar sayısı, tekrar aşaması ve sonraki tarihi korunur. Aynı kelime büyük/küçük harf ve boşluk farklarıyla tekrar eklenmez.
+
+Öğrenme ve sınav ayrı tutulur. Kullanıcı oturum başına 1–500 kelime seçebilir; eski 12 kelime sınırı bu akışta uygulanmaz. Öğrenme Türkçe anlamı açık gösterir ve kelimeyi sınav havuzuna ekler; hâkimiyet puanı üretmez. Sınav yalnızca öğrenilmiş Akın Dil kelimelerinden gelir, sonuç ayrıca kaydedilir ve tekrar tarihleri güncellenir. Ana sayfa görevleri doğrudan öğrenme veya sınav bölümüne açılır.
+
+Akın Dil başlangıç seçkisi 16 karttır. Tam belge herkese açık depoya kopyalanmaz. Kullanıcı PDF’yi bağlantıdan indirip uygulamada seçer; PDF.js metni tarayıcıda okur ve düzenlenebilir önizleme sunar. Onaylanan satırlar kişisel listeye eklenir. Gerçek PDF’nin 9 sayfasında 401 farklı kelime ayrıştırılabildi; aktarım önizlemesi kontrol edilmelidir. PDF karşılığı eski kişisel anlamdan ayrı tutulur.
+
+Kelime defteri öğrenilen ve not eklenen kelimeleri gösterir. Elle kelime ekleme, arama, kendi notunu ve örnek cümleni düzenleme vardır. Notlar, öğrenme tarihleri ve kelime sınavları JSON yedeğinde korunur. Yerel modda kullanılan tarayıcıya özeldir.
 
 ## Kontrol
 
-25 otomatik test başarılı. Yeni kontroller: kaynak referansları, tekilleştirme, idempotent içerik güncellemesi, kişisel kart/ilerleme koruma, yeni kelime limiti, gecikmiş tekrarların korunması, seviyeye göre kaynak seçimi, manuel ana kaynak tercihi ve üyelikli/doğrulanamayan kaynakların otomatik seçilmemesi.
+35 otomatik test başarılı. Kontroller: kaynak referansları, tekilleştirme, idempotent içerik güncellemesi, kişisel kart/ilerleme koruma, kaynak seçimi, öğrenme/sınav ayrımı, ana sayfa yönlendirmeleri, oturum sayısı, PDF satırları, notlar ve yedekten geri yükleme. Tarayıcıda öğrenme, görev tamamlama, not kaydetme ve yenileme sonrası korunma, ayrı sınav sonucu ve yerel PDF içe aktarma ayrıca kontrol edilir.
 
 Veri dosyaları: `src/lib/curated-resources.ts`, `src/lib/word-decks.ts`. `supabase/seed.sql` güncellendi. Supabase bağlantısı açılmadı; mevcut yerel çalışma biçimi devam eder.

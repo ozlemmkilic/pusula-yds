@@ -81,4 +81,8 @@ Vercel'de framework Next.js seçin, iki ortam değişkenini girin ve deploy edin
 
 ## Kaynak rehberi güncellemesi
 
-Kullanıcının kaynak rehberine göre 26 kaynak ve 6 yeni kelime listesi eklendi. Boş başlangıç alanında 94 farklı kart vardır. Liste seçimi, kaynak kökeni, ana kaynak tercihi, günlük 12 yeni kelime sınırı ve ilerlemeyi koruyan içerik güncellemesi desteklenir. Ayrıntılar `KAYNAK-OZELLESTIRME.md` dosyasında. Test sayısı bu güncellemede 25 oldu.
+Kullanıcının kaynak rehberine göre 26 kaynak eklendi. Kelime öğrenme ve kelime sınavı ayrı bölümlerdir; ana kaynak Akın Dil’in “An Essential Word List for YDS/YÖKDİL” belgesidir. Ana sayfadaki kelime görevi doğrudan ilgili bölümü açar. Oturumdaki kelime sayısını kullanıcı seçer (1–500).
+
+Başlangıçta Akın Dil’den 16 kartlık seçki vardır; belgenin tamamı depoya eklenmemiştir. Tam liste için bağlantıdaki PDF indirilip öğrenme ekranından bir kez içe aktarılır. PDF tarayıcıda okunur, önizleme onaylandıktan sonra kişisel listeye kaydedilir. Notlar ve önceki ilerleme korunur.
+
+“Kelime defterim” öğrenilen kelimeleri otomatik gösterir; elle kelime ekleme, arama, kişisel not ve örnek cümle düzenleme desteklenir. Yerel modda bu bilgiler yalnızca kullanılan tarayıcıda saklanır ve profil sayfasındaki JSON yedeğine dahil edilir. Ayrıntılar `KAYNAK-OZELLESTIRME.md` dosyasında. 35 otomatik test başarılıdır.

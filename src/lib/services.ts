@@ -9,6 +9,7 @@ export function masteryScore(m:Mastery|undefined,date:string):number|null { if(!
 export function roleForTopic(topicId:string):ResourceRole {const t=topics.find(t=>t.id===topicId);return t?.category==='Grammar'?'grammar':t?.category==='Vocabulary'||topicId==='vocabulary'?'vocabulary':['reading','paragraph','irrelevant'].includes(topicId)?'reading':'practice';}
 export function selectResource(topicId:string,custom:Resource[],state?:State):Resource|undefined {
  const role=roleForTopic(topicId),all=[...custom,...resources];
+ if(role==='vocabulary')return resources.find(r=>r.id==='akin-essential');
  const own=custom.find(r=>r.owned&&r.topicIds.includes(topicId));if(own)return own;
  const preferred=state?.preferredResources?.[role];const explicit=all.find(r=>r.id===preferred&&r.topicIds.includes(topicId));if(explicit)return explicit;
  const foundation=state?.profile?['A1','A2','Bilmiyorum'].includes(state.profile.level)||(state.profile.current??0)<55:false;
@@ -49,7 +50,7 @@ export function planDay(state:State,date:string):Task[]{
   const minutes=Math.min(preferred,remaining);const questions=kind==='learn'?Math.max(3,Math.floor(minutes/4)):Math.max(2,Math.floor(minutes/2));
   const reason=`Öncelik ${priority(t,state,date).toFixed(2)} · ${score===null?'Henüz ölçüm yok':`Ölçülen hâkimiyet %${score}`} · ${kind==='review'?'Tekrar zamanı geldi':`Eğitsel önem ${Math.round(t.importance*100)}/100`} · ${questions} soruyla kontrol et.`;
   const unit=resource?.owned?state.completions.filter(c=>c.task.resourceId===resource.id).length%(resource.units||1)+1:0;
-  const title=kind==='review'?`${t.name} · aktif tekrar`:kind==='learn'?`${t.name} · öğren ve uygula`:`${t.name} · hedefli pratik`;
+  const title=roleForTopic(t.id)==='vocabulary'?`Akın Dil · ${kind==='practice'?'kelime sınavı':'kelime öğrenme'}`:kind==='review'?`${t.name} · aktif tekrar`:kind==='learn'?`${t.name} · öğren ve uygula`:`${t.name} · hedefli pratik`;
   tasks.push({id:`${date}:${t.id}:${kind}`,date,topicId:t.id,kind,title:unit?`${title} · bölüm ${unit}/${resource?.units||1}`:title,minutes,questions,reason,resourceId:resource?.id});remaining-=minutes;
   if(tasks.length>=5)break;
  }
