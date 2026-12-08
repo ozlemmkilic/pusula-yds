@@ -7,7 +7,7 @@ const integer=(v:unknown,max=1000000)=>number(v,max)&&Number.isInteger(v);
 const date=(v:unknown)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T12:00:00Z'));
 const strings=(v:unknown)=>Array.isArray(v)&&v.length<=1000&&v.every(text);
 const list=(v:unknown,check:(item:Record<string,unknown>)=>boolean)=>Array.isArray(v)&&v.length<=50000&&v.every(x=>object(x)&&check(x));
-const task=(t:Record<string,unknown>)=>text(t.id)&&date(t.date)&&text(t.topicId)&&['learn','practice','review'].includes(String(t.kind))&&text(t.title)&&number(t.minutes,600)&&integer(t.questions,10000)&&text(t.reason)&&(t.resourceId===undefined||text(t.resourceId));
+const task=(t:Record<string,unknown>)=>text(t.id)&&date(t.date)&&text(t.topicId)&&['learn','practice','review'].includes(String(t.kind))&&text(t.title)&&number(t.minutes,600)&&integer(t.questions,10000)&&text(t.reason)&&(t.resourceId===undefined||text(t.resourceId))&&(t.wordTarget===undefined||integer(t.wordTarget,160)&&Number(t.wordTarget)>0);
 function fail():never{throw Error('Bu dosya geçerli bir Pusula yedeği değil. Mevcut verilerin değiştirilmedi.');}
 export function parseBackup(raw:string):State{
  if(raw.length>10*1024*1024)throw Error('Yedek dosyası 10 MB sınırını aşıyor.');
@@ -25,6 +25,7 @@ export function parseBackup(raw:string):State{
  if(s.vocabularySettings!==undefined&&(!object(s.vocabularySettings)||!integer(s.vocabularySettings.sessionSize,500)||s.vocabularySettings.sessionSize===0))fail();
  if(s.vocabularyTests!==undefined&&!list(s.vocabularyTests,t=>text(t.id)&&date(t.date)&&integer(t.correct)&&integer(t.total)&&Number(t.correct)<=Number(t.total)&&strings(t.wordIds)&&object(t.answers)&&Object.values(t.answers).every(text)&&number(t.minutes,600)))fail();
  if(s.essentialImport!==undefined&&(!object(s.essentialImport)||!text(s.essentialImport.filename)||!integer(s.essentialImport.count,5000)||!date(s.essentialImport.date)))fail();
+ if(!(s.words as Record<string,unknown>[]).every(w=>(w.origin===undefined||['personal','catalog'].includes(String(w.origin)))&&(w.addedForTask===undefined||text(w.addedForTask))))fail();
  if(!(s.words as Record<string,unknown>[]).every(w=>['notebookNote','personalExample','essentialMeaning'].every(k=>w[k]===undefined||text(w[k]))&&(w.learnedAt===undefined||date(w.learnedAt))))fail();
  return upgradeContent(s as unknown as State);
 }

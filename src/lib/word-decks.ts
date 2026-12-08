@@ -1,5 +1,5 @@
 import type { Word, State } from './types';
-export const CONTENT_VERSION=3;
+export const CONTENT_VERSION=4;
 export const decks=[
  {id:'foundation',name:'Temel kelime köprüsü',sourceId:'oxford-foundation',description:'Oxford 3000 yaklaşımıyla temel eksikleri kapatan küçük bir seçki. Kelime bazında CEFR etiketi atanmadı.',order:1},
  {id:'essential',name:'YDS temel kelimeleri · Akın Dil',sourceId:'akin-essential',description:'Akın Dil listesinden sınırlı başlık seçkisi. Anlam notları ve örnek cümleler Pusula için yeniden yazıldı.',order:2},
@@ -110,6 +110,10 @@ export function mergeWordCatalog(existing:Word[],additions=curatedWords):Word[]{
  for(const w of additions){const key=wordKey(w.word),old=map.get(key);if(old){const legacy=old.deckId==='starter'&&['assess','evidence','significant','maintain','approach','contribute','although','whereas'].includes(old.id);map.set(key,{...w,...old,deckId:legacy?w.deckId:old.deckId,exampleTranslation:old.example===w.example?(old.exampleTranslation??w.exampleTranslation):(old.exampleTranslation??''),sourceIds:[...new Set([...(old.sourceIds??[]),...(w.sourceIds??[])])]});}else map.set(key,{...w});}
  return [...map.values()];
 }
-export function upgradeContent(s:State):State{return {...s,contentVersion:CONTENT_VERSION,preferredResources:{...s.preferredResources,vocabulary:'akin-essential'},vocabularySettings:{sessionSize:s.vocabularySettings?.sessionSize??20},vocabularyTests:s.vocabularyTests??[],words:mergeWordCatalog(s.words)};}
+export function upgradeContent(s:State):State{
+ const preferredResources={...s.preferredResources};delete preferredResources.vocabulary;
+ const words=s.words.map(w=>{if(w.origin)return w;const personal=w.deckId==='personal'||!!w.notebookNote||!!w.personalExample||(!w.sourceIds?.length&&!['assess','evidence','significant','maintain','approach','contribute','although','whereas'].includes(w.id));return {...w,origin:personal?'personal' as const:'catalog' as const};});
+ return {...s,contentVersion:CONTENT_VERSION,preferredResources,words};
+}
 export function suggestedDeck(_s:State){return 'essential';}
 export function wordQueue(words:Word[],date:string,deckId='all',limit=12):Word[]{const selected=words.filter(w=>deckId==='all'||(w.deckId??'starter')===deckId);const due=selected.filter(w=>w.reviews>0&&w.due<=date).sort((a,b)=>a.due.localeCompare(b.due));const fresh=selected.filter(w=>w.reviews===0&&w.due<=date);const introduced=words.filter(w=>w.introducedAt===date).length;return [...due,...fresh.slice(0,Math.max(0,limit-introduced))];}

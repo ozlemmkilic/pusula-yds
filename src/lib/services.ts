@@ -1,5 +1,6 @@
 import type { State, Mastery, Topic, Task, Completion, Attempt, Resource, ResourceRole } from './types';
 import { topics, resources } from './catalog';
+import { isVocabularyTask, wordTargetForMinutes } from './vocabulary-rules';
 export const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export const addDays=(date:string,n:number)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
 export const daysBetween=(a:string,b:string)=>Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/86400000);
@@ -9,7 +10,7 @@ export function masteryScore(m:Mastery|undefined,date:string):number|null { if(!
 export function roleForTopic(topicId:string):ResourceRole {const t=topics.find(t=>t.id===topicId);return t?.category==='Grammar'?'grammar':t?.category==='Vocabulary'||topicId==='vocabulary'?'vocabulary':['reading','paragraph','irrelevant'].includes(topicId)?'reading':'practice';}
 export function selectResource(topicId:string,custom:Resource[],state?:State):Resource|undefined {
  const role=roleForTopic(topicId),all=[...custom,...resources];
- if(role==='vocabulary')return resources.find(r=>r.id==='akin-essential');
+ if(role==='vocabulary')return undefined;
  const own=custom.find(r=>r.owned&&r.topicIds.includes(topicId));if(own)return own;
  const preferred=state?.preferredResources?.[role];const explicit=all.find(r=>r.id===preferred&&r.topicIds.includes(topicId));if(explicit)return explicit;
  const foundation=state?.profile?['A1','A2','Bilmiyorum'].includes(state.profile.level)||(state.profile.current??0)<55:false;
@@ -36,22 +37,24 @@ export function planDay(state:State,date:string):Task[]{
  const ranked=eligible.sort((a,b)=>priority(b,state,date)-priority(a,state,date)||a.id.localeCompare(b.id));
  // Category rotation prevents a single weak area from consuming the whole day.
  const rotation=['Vocabulary','Grammar','Soru türü'];const candidates:Topic[]=[];
- const due=ranked.filter(t=>state.mastery[t.id]?.due<=date); if(due[0])candidates.push(due[0]);
+ const wordTopic=ranked.find(t=>isVocabularyTask({topicId:t.id})&&state.mastery[t.id]?.due<=date)??ranked.find(t=>isVocabularyTask({topicId:t.id}));if(wordTopic)candidates.push(wordTopic);
+ const due=ranked.filter(t=>state.mastery[t.id]?.due<=date&&!candidates.includes(t)); if(due[0])candidates.push(due[0]);
  for(const cat of rotation){const t=ranked.find(t=>t.category===cat&&!candidates.includes(t));if(t)candidates.push(t);}
  candidates.push(...ranked.filter(t=>!candidates.includes(t)));
  const tasks=[...done];
  for(const t of candidates){
   if(remaining<5||tasks.length>=5)break;
-  if(tasks.some(x=>x.topicId===t.id))continue;
+  if(tasks.some(x=>x.topicId===t.id)||isVocabularyTask({topicId:t.id})&&tasks.some(isVocabularyTask))continue;
   const m=state.mastery[t.id];const score=masteryScore(m,date);
+  const vocabulary=isVocabularyTask({topicId:t.id});
   const kind:Task['kind']=m?.total&&m.due<=date?'review':score===null||score<50?'learn':'practice';
   const resource=selectResource(t.id,state.resources,state);
   const preferred=kind==='review'?10:resource?.owned?resource.minutes:t.category==='Vocabulary'?15:kind==='learn'?25:20;
   const minutes=Math.min(preferred,remaining);const questions=kind==='learn'?Math.max(3,Math.floor(minutes/4)):Math.max(2,Math.floor(minutes/2));
   const reason=`Öncelik ${priority(t,state,date).toFixed(2)} · ${score===null?'Henüz ölçüm yok':`Ölçülen hâkimiyet %${score}`} · ${kind==='review'?'Tekrar zamanı geldi':`Eğitsel önem ${Math.round(t.importance*100)}/100`} · ${questions} soruyla kontrol et.`;
   const unit=resource?.owned?state.completions.filter(c=>c.task.resourceId===resource.id).length%(resource.units||1)+1:0;
-  const title=roleForTopic(t.id)==='vocabulary'?`Akın Dil · ${kind==='practice'?'kelime sınavı':'kelime öğrenme'}`:kind==='review'?`${t.name} · aktif tekrar`:kind==='learn'?`${t.name} · öğren ve uygula`:`${t.name} · hedefli pratik`;
-  tasks.push({id:`${date}:${t.id}:${kind}`,date,topicId:t.id,kind,title:unit?`${title} · bölüm ${unit}/${resource?.units||1}`:title,minutes,questions,reason,resourceId:resource?.id});remaining-=minutes;
+  const title=vocabulary?'Kelime çalışması':kind==='review'?`${t.name} · aktif tekrar`:kind==='learn'?`${t.name} · öğren ve uygula`:`${t.name} · hedefli pratik`;
+  tasks.push({id:`${date}:${t.id}:${kind}`,date,topicId:t.id,kind,title:unit?`${title} · bölüm ${unit}/${resource?.units||1}`:title,minutes,questions:vocabulary?0:questions,reason:vocabulary?`Günlük çalışma süren ${capacity} dakika. Her 3 dakika için 1 yeni kelime: ${wordTargetForMinutes(capacity)} kelimeyi anlamlarıyla ekleyerek tamamla.`:reason,...(resource?{resourceId:resource.id}:{}),...(vocabulary?{wordTarget:wordTargetForMinutes(capacity)}:{})});remaining-=minutes;
   if(tasks.length>=5)break;
  }
  return tasks;
@@ -67,6 +70,7 @@ export function recordPerformance(s:State,topicId:string,correct:number,total:nu
 }
 export function completeTask(s:State,c:Completion):State{
  if(s.completions.some(x=>x.task.id===c.task.id))return s;
+ if(isVocabularyTask(c.task)){const target=s.tasks.find(t=>t.id===c.task.id)?.wordTarget??c.task.wordTarget;if(!target||s.words.filter(w=>w.origin==='personal'&&w.addedForTask===c.task.id&&w.word.trim()&&w.meaning.trim()).length<target)throw Error('Kelime görevini gerekli yeni kelimeleri anlamlarıyla ekleyerek tamamla.');if(c.correct||c.wrong)throw Error('Kelime eklemek soru başarısı olarak kaydedilemez.');}
  if(![c.correct,c.wrong,c.minutes].every(Number.isFinite)||c.correct<0||c.wrong<0||!Number.isInteger(c.correct)||!Number.isInteger(c.wrong)||c.minutes<=0)throw Error('Geçerli soru sayısı ve süre girin.');
  const date=c.at;let next=recordPerformance(s,c.task.topicId,c.correct,c.correct+c.wrong,c.minutes,date);
  next={...next,completions:[...next.completions,c]};return replan(next,date);

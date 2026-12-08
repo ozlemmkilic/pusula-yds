@@ -79,10 +79,12 @@ supabase test db
 
 Vercel'de framework Next.js seçin, iki ortam değişkenini girin ve deploy edin. Sites statik yayını `out/` klasörünü kullanır. Çıktıdaki Supabase ortam değişkenleri build anında gömülür; bağlantıyı değiştirdiğinizde tekrar build gerekir.
 
-## Kaynak rehberi güncellemesi
+## Sade kelime akışı
 
-Kullanıcının kaynak rehberine göre 26 kaynak eklendi. Kelime öğrenme ve kelime sınavı ayrı bölümlerdir; ana kaynak Akın Dil’in “An Essential Word List for YDS/YÖKDİL” belgesidir. Ana sayfadaki kelime görevi doğrudan ilgili bölümü açar. Oturumdaki kelime sayısını kullanıcı seçer (1–500).
+Kaynak rehberindeki 26 bağlantı ve isteğe bağlı hazır kelime seçkileri yalnızca Kaynak kütüphanesinde bulunur. Kelime görevine kaynak atanmaz; hazır kartlar kişisel atölyeye otomatik eklenmez.
 
-Başlangıçta Akın Dil’den 16 kartlık seçki vardır; belgenin tamamı depoya eklenmemiştir. Tam liste için bağlantıdaki PDF indirilip öğrenme ekranından bir kez içe aktarılır. PDF tarayıcıda okunur, önizleme onaylandıktan sonra kişisel listeye kaydedilir. Notlar ve önceki ilerleme korunur.
+Her çalışma gününde tek kelime görevi vardır. Hedef profilde o güne ayrılan toplam sürenin üçte biridir, aşağı yuvarlanır ve en az 1 olur: 30 dakika → 10, 45 dakika → 15 kelime. Görevin “Tamamla” düğmesi kelime ve Türkçe anlam girişini açar. Gerekli sayıda farklı yeni kelime ve anlamı olmadan tamamlanamaz. Kaydetme, kelimeleri ve görev tamamlamasını birlikte saklar; soru başarısı üretmez.
 
-“Kelime defterim” öğrenilen kelimeleri otomatik gösterir; elle kelime ekleme, arama, kişisel not ve örnek cümle düzenleme desteklenir. Yerel modda bu bilgiler yalnızca kullanılan tarayıcıda saklanır ve profil sayfasındaki JSON yedeğine dahil edilir. Ayrıntılar `KAYNAK-OZELLESTIRME.md` dosyasında. 35 otomatik test başarılıdır.
+Kelime atölyesi yalnızca kullanıcının eklediği kelimeleri tekrar kartları olarak gösterir. Kartın anlamı açılabilir; “Hatırladım” ve “Tekrar etmeliyim” tekrar tarihini günceller. Burada yeni kelime ekleme, PDF aktarımı veya ayrı kelime sınavı yoktur. Eski kaynak kartları, aktarımlar ve kişisel notlar silinmez; eski kişisel girişler korunur. Veriler tarayıcıda saklanır ve JSON yedeğine dahil edilir.
+
+37 otomatik test, TypeScript ve statik üretim derlemesiyle doğrulanır.
