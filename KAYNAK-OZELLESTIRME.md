@@ -10,4 +10,6 @@ Günlük toplam çalışma süresi profilden alınır. Her 3 dakika için 1 keli
 
 Kelime atölyesi yalnızca kişisel tekrar kartları içerir. Anlamı açma, hatırlama durumunu kaydetme ve arama vardır. Yeni kelime ekleme yalnızca günlük plan görevindedir. Öğrenme ve tekrar, soru başarısı veya YDS puanı olarak kaydedilmez. Kişisel veriler yerel tarayıcıda ve kullanıcının JSON yedeğinde tutulur.
 
-37 otomatik test; süre/hedef oranı, tek günlük görev, eksik/yinelenen kelime engeli, tek seferde kaydetme, idempotency, kart tekrarı, eski verilerin korunması ve yedekten geri yüklemeyi kapsar.
+39 otomatik test; süre/hedef oranı, tek günlük görev, eksik/yinelenen kelime engeli, tek seferde kaydetme, idempotency, kart tekrarı, eski verilerin korunması ve yedekten geri yüklemeyi kapsar.
+
+İçerik sürümü 5 geçişinde, aynı gün eski akışta kaydedilmiş kelime çalışması bir defalığına tamamlanmış sayılır. Kelimeler korunur; tahmini çalışma süresi veya soru başarısı eklenmez. Sonraki günlerin kelime ekleme şartı sürer.

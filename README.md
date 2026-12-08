@@ -87,4 +87,6 @@ Her çalışma gününde tek kelime görevi vardır. Hedef profilde o güne ayr�
 
 Kelime atölyesi yalnızca kullanıcının eklediği kelimeleri tekrar kartları olarak gösterir. Kartın anlamı açılabilir; “Hatırladım” ve “Tekrar etmeliyim” tekrar tarihini günceller. Burada yeni kelime ekleme, PDF aktarımı veya ayrı kelime sınavı yoktur. Eski kaynak kartları, aktarımlar ve kişisel notlar silinmez; eski kişisel girişler korunur. Veriler tarayıcıda saklanır ve JSON yedeğine dahil edilir.
 
-37 otomatik test, TypeScript ve statik üretim derlemesiyle doğrulanır.
+39 otomatik test, TypeScript ve statik üretim derlemesiyle doğrulanır.
+
+İçerik sürümü 5 geçişinde, aynı gün eski akışta kaydedilmiş kelime çalışması bir defalığına tamamlanmış sayılır. Kelimeler korunur; tahmini çalışma süresi veya soru başarısı eklenmez. Sonraki günlerin kelime ekleme şartı sürer.

@@ -60,6 +60,15 @@ export function planDay(state:State,date:string):Task[]{
  return tasks;
 }
 export const replan=(s:State,date:string):State=>({...s,tasks:[...s.tasks.filter(t=>t.date<date),...planDay(s,date)]});
+// One-time transition credit for vocabulary already learned in the older flow.
+// Keep every word unchanged and do not invent question results or study time.
+export function creditLegacyVocabularyWork(s:State,date:string,previousContentVersion:number):State{
+ if(previousContentVersion>=5||s.demo||s.completions.some(c=>c.task.date===date&&isVocabularyTask(c.task)))return s;
+ const prior=s.words.filter(w=>w.learnedAt===date&&!w.addedForTask&&w.word.trim()&&w.meaning.trim());
+ if(!prior.length)return s;
+ const task=planDay(s,date).find(isVocabularyTask);if(!task)return s;
+ return replan({...s,completions:[...s.completions,{task:{...task,reason:`Önceki akışta bugün kaydedilen ${prior.length} kelime için bir defalık tamamlama.`},correct:0,wrong:0,minutes:0,understanding:3,at:date}]},date);
+}
 export function recordPerformance(s:State,topicId:string,correct:number,total:number,minutes:number,date:string):State{
  if(!total)return s;const prev=s.mastery[topicId];const ratio=correct/total;
  // Recent observations outweigh old ones without implying statistical calibration.

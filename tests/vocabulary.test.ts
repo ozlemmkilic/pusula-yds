@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyState, defaultProfile } from '../src/lib/catalog';
-import { planDay, replan, completeTask, addDays } from '../src/lib/services';
+import { planDay, replan, completeTask, addDays, creditLegacyVocabularyWork } from '../src/lib/services';
 import { completeVocabularyTask, personalWords, reviewPersonalWord } from '../src/lib/personal-vocabulary';
 import { isVocabularyTask } from '../src/lib/vocabulary-rules';
 import { curatedWords, upgradeContent } from '../src/lib/word-decks';
@@ -19,3 +19,5 @@ test('legacy catalogue, imported lists and private notes survive migration; only
 test('card review schedules next repetition without completing a plan task',()=>{const s=setup(6),task=s.tasks.find(isVocabularyTask)!,saved=completeVocabularyTask(s,task,entries(2),date),id=personalWords(saved)[0].id;const remembered=reviewPersonalWord(saved,id,true,date);assert.equal(personalWords(remembered)[0].reviews,1);assert.equal(personalWords(remembered)[0].due,addDays(date,1));assert.equal(remembered.completions.length,1);const forgotten=reviewPersonalWord(remembered,id,false,date);assert.equal(personalWords(forgotten)[0].stage,0);assert.equal(forgotten.completions.length,1);assert.deepEqual(parseBackup(JSON.stringify(forgotten)),forgotten);});
 
 test('a short study day still includes its vocabulary task when grammar review is due',()=>{const s=setup(5);s.mastery.tenses={correct:1,total:10,lastReview:date,stage:0,due:date};const tasks=planDay(s,date);assert.equal(tasks.length,1);assert.ok(isVocabularyTask(tasks[0]));assert.equal(tasks[0].wordTarget,1);});
+
+test('one-time transition credits today previously learned words without changing them or fabricating time',()=>{const s=setup();s.words=[{id:'previous',word:'prior word',meaning:'anlam',example:'',learnedAt:date,origin:'personal',stage:2,reviews:3,due:date}];const credited=creditLegacyVocabularyWork(s,date,4);assert.equal(credited.completions.length,1);assert.equal(credited.completions[0].minutes,0);assert.equal(credited.completions[0].correct,0);assert.deepEqual(credited.words,s.words);assert.deepEqual(credited.mastery,s.mastery);assert.equal(credited.tasks.filter(isVocabularyTask).length,1);assert.equal(creditLegacyVocabularyWork(credited,date,4),credited);assert.equal(creditLegacyVocabularyWork(s,addDays(date,1),4),s);assert.equal(creditLegacyVocabularyWork(s,date,5),s);assert.deepEqual(parseBackup(JSON.stringify(credited)),credited);});

@@ -1,5 +1,5 @@
 import type { Word, State } from './types';
-export const CONTENT_VERSION=4;
+export const CONTENT_VERSION=5;
 export const decks=[
  {id:'foundation',name:'Temel kelime köprüsü',sourceId:'oxford-foundation',description:'Oxford 3000 yaklaşımıyla temel eksikleri kapatan küçük bir seçki. Kelime bazında CEFR etiketi atanmadı.',order:1},
  {id:'essential',name:'YDS temel kelimeleri · Akın Dil',sourceId:'akin-essential',description:'Akın Dil listesinden sınırlı başlık seçkisi. Anlam notları ve örnek cümleler Pusula için yeniden yazıldı.',order:2},
