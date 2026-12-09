@@ -51,11 +51,12 @@ Auth Users + public Users, UserProfiles, StudyPreferences, Topics, TopicPrerequi
 
 Öncelik: %35 eğitsel önem + %30 bilgi eksikliği + %18 tekrar ihtiyacı + %10 sınav yakınlığı × eksiklik; hedef puana göre zorluk katkısı, kullanıcı bildirdiği zayıflık, soru süresi katkısı ve son 7 gün çalışma azaltımı. Bunlar kalibrasyonu yapılmamış, açıklanabilir eğitim varsayımlarıdır. Grammar sıklığına ait doğrulanmış istatistik değildir.
 
-Ön koşullar en az %50 ölçülen gösterge gerektirir. Tekrar zamanı gelen konudan sonra Vocabulary / Grammar / soru türü çeşitliliği korunur. Günlük yeni görev sayısı en fazla 5'tir; yüksek süre kapasitesinin tamamını doldurmak zorunlu değildir. Tamamlanan görevler saklanır; yeni görevler kalan tahmini süre bütçesi içinde seçilir. Kullanıcı süreyi zaten tamamladığı görevlerin altına düşürürse geçmiş silinmez, yeni görev eklenmez. Gerçekte harcanan süre analitikte kullanılır; kapasite tahmini görev süreleriyle sınırlandırılır. Çalışma kaçırıldığında görevler topluca taşınmaz. Günlük kimlikler tarih+konu+türden türetilir; tekrar tamamlamak etkisizdir.
+Ön koşullar en az %50 ölçülen gösterge gerektirir. Günlük planda tek kelime görevi ve tek ana grammar konusu bulunur. Başlatılan konu `activeTopicId` ile korunur; eski plandaki yarım kalan öğrenme de dikkate alınır. En az 5 soruluk kayıt ve %70 doğru oranı oluşmadan ana konu değiştirilmez. Başarılı sonuçtan sonra aynı gün ikinci yeni grammar konusu eklenmez; sonraki gün konu sırasından devam edilir. Bu eşikler Pusula'nın çalışma kuralıdır, standart bir ölçme modeli değildir.
 
+Kısa günler kelime + aynı ana konuya ayrılır. Süre varsa farklı bir eski konu için tek kısa tekrar ve uzun günlerde tek soru türünde pratik eklenir. Yeni görev sayısı en fazla 4'tür; kapasitenin tamamını doldurmak zorunlu değildir. Tamamlanan görevler ve tahmini süre bütçeleri korunur. Kullanıcı süreyi tamamladığı görevlerin altına düşürürse geçmiş silinmez, yeni görev eklenmez. Kaçırılan işler yığılmaz. Takvim aynı ana konuyu koruyan taslaktır; gelecekteki tekrarlar yaklaşık 3 gün arayla yerleştirilir, başarı veya hâkimiyet artışı varsayılmaz.
 Hâkimiyet soru başarısı ve zamana bağlı unutma ile hesaplanır. Son ölçümler ağırlıklıdır; en fazla 20 eski sorunun ağırlığı taşınır. Video izlemek ve öznel anlama puanı tek başına hâkimiyet üretmez. Yetersiz ölçümler işaretlenir. Son tam deneme veya kullanıcının beyanı gösterilir; kısa test başarı yüzdesi YDS puanı olarak sunulmaz.
 
-Gelecek takvim aynı bugünkü bilgiyle bir öngörüdür; gelecekte başarı varsaymaz. Haftalık rapor her girişte son 7 gün için hesaplanır; bulut kaydında o haftanın snapshot'ı yazılır. Uygulama kapalıyken rapor üretme / e-posta gönderme işi zamanlayıcısı bu sürümde yoktur.
+Gelecek takvim bugünkü bilgiyle bir öngörüdür; yeni sonuç geldiğinde yeniden hesaplanır. Haftalık rapor her girişte son 7 gün için hesaplanır; bulut kaydında o haftanın snapshot'ı yazılır. Uygulama kapalıyken rapor üretme / e-posta gönderme işi zamanlayıcısı bu sürümde yoktur.
 
 ## İçerik ve kaynaklar
 
@@ -85,8 +86,10 @@ Kaynak rehberindeki 26 bağlantı ve isteğe bağlı hazır kelime seçkileri ya
 
 Her çalışma gününde tek kelime görevi vardır. Hedef profilde o güne ayrılan toplam sürenin üçte biridir, aşağı yuvarlanır ve en az 1 olur: 30 dakika → 10, 45 dakika → 15 kelime. Görevin “Tamamla” düğmesi kelime ve Türkçe anlam girişini açar. Gerekli sayıda farklı yeni kelime ve anlamı olmadan tamamlanamaz. Kaydetme, kelimeleri ve görev tamamlamasını birlikte saklar; soru başarısı üretmez.
 
-Kelime atölyesi yalnızca kullanıcının eklediği kelimeleri tekrar kartları olarak gösterir. Kartın anlamı açılabilir; “Hatırladım” ve “Tekrar etmeliyim” tekrar tarihini günceller. Burada yeni kelime ekleme, PDF aktarımı veya ayrı kelime sınavı yoktur. Eski kaynak kartları, aktarımlar ve kişisel notlar silinmez; eski kişisel girişler korunur. Veriler tarayıcıda saklanır ve JSON yedeğine dahil edilir.
+Kelime atölyesi yalnızca kullanıcının eklediği kelimeleri tekrar kartları olarak gösterir. “Kelime ekle” ile elle, “Excel’den oku” ile `.xlsx`, UTF-8 `.csv` veya `.tsv` dosyasından kelime ve anlam eklenebilir. Dosya tarayıcıda okunur; sayfa ve sütun eşleştirmesi ile önizleme sunulur. Kullanıcı onaylayınca yalnızca yeni, geçerli satırlar eklenir; mevcut anlamlar, notlar ve tekrar geçmişi değiştirilmez. Aynı gün atölyeden veya Excel’den eklenen kelimeler plan görevine birlikte sayılır, hedefe ulaşınca görev bir kez tamamlanır. Kısmi ilerleme korunur.
 
-39 otomatik test, TypeScript ve statik üretim derlemesiyle doğrulanır.
+Çalışma defterine menüden, günlük görevden, çalışma penceresinden veya takvimdeki “Deftere git” düğmesinden ulaşılır. Başlık, konu ve serbest metin notları kişisel çalışma verisinde saklanır; arama ve düzenleme desteklenir. Kaydedilmiş notlar JSON yedeğine dahil edilir. Kaydetmeden ayrılan taslak o tarayıcıda saklanır; yedeğe dahil etmek için “Notu kaydet” gerekir.
+
+51 otomatik test, TypeScript ve statik üretim derlemesiyle doğrulanır. Tarayıcıda konuya yönlenen not, taslak/kayıt yenileme sonrası korunması, elle kelime ekleme ve iki sayfalı gerçek `.xlsx` okuma ayrıca kontrol edilmiştir.
 
 İçerik sürümü 5 geçişinde, aynı gün eski akışta kaydedilmiş kelime çalışması bir defalığına tamamlanmış sayılır. Kelimeler korunur; tahmini çalışma süresi veya soru başarısı eklenmez. Sonraki günlerin kelime ekleme şartı sürer.
