@@ -10,7 +10,7 @@ Günlük toplam çalışma süresi profilden alınır. Her 3 dakika için 1 keli
 
 Kelime atölyesi yalnızca kişisel tekrar kartları içerir. Anlamı açma, hatırlama durumunu kaydetme, arama, elle kelime ekleme ve Excel/CSV aktarımı vardır. Aktarımda sayfa ve sütunlar seçilir, önizleme onaylanır; yinelenen ve eksik satırlar raporlanarak atlanır. Mevcut kartlar değiştirilmez. Atölyeden ve plan formundan aynı gün eklenen kelimeler aynı hedefe sayılır. Öğrenme ve tekrar, soru başarısı veya YDS puanı olarak kaydedilmez.
 
-Plan tek ana grammar konusunu korur. Başlanan/yarım kalan konu kısa günlerde de devam eder; yeterli soru sonucu (en az 5 soru, %70 doğru) oluşunca sonraki güne yeni konu açılır. Eski konu tekrarı ve uzun günlerde tek soru türü pratiği ana konudan ayrıdır. Takvimde kelime görevi daima “Kelime çalışması” diye görünür; kelime alt başlıkları farklı yeni konular gibi sunulmaz. Gelecekteki tekrarlar taslakta yaklaşık üç gün arayla gösterilir ve yeni sonuçlarla güncellenir.
+Günlük plan listedeki ilk eksik video ile ilerler. Dersi tamamlamak izledim işaretini ve görev tamamlamasını birlikte saklar; soru başarısı eşiği aranmaz. Süre kalırsa sıradaki video aynı gün açılır. Kelime çalışması ve kişisel defter korunur.
 
 Konu çalışma defteri başlık/konu/not alanlarıyla kişisel kayıtları saklar. Menü, görev kartı, çalışma penceresi ve takvimden ilgili konu defterine gidilir. Kaydedilen notlar JSON yedeğine dahil edilir; kaydedilmemiş taslak yalnızca o tarayıcıda tutulur. Uygulama kişisel notları veya kelimeleri GitHub’a göndermez.
 
@@ -24,4 +24,4 @@ Kullanıcının seçtiği Benim Hocam / Murat Gültekin “2026 / YDS - İngiliz
 
 9 Aralık 2026 tarihinde görünen 41 video bağlantısı ve sırası kontrol edildi; içeriklerin tamamı izlenmedi. Yol haritası 11 grubu liste sırasıyla sunar: Pronouns, Tenses, Modals, Passive, Conditionals/Wish, Adjectives/Adverbs, Relative, Adverbial/Conjunctions, Noun, Quantifiers, Gerunds/Infinitives. Grammar sıfat/zarf başlığı kelime listelerinden ayrı kimliktedir.
 
-Her derste video bağlantısı ve izledim işareti; her konuda defter ve günlük ana konu seçimi bulunur. İzledim işaretleri yedeğe dahil edilir; soru başarısı veya hâkimiyet puanı üretmez. Otomatik konu ilerlemesi konudaki videoların tamamlanmasını ve yeterli soru sonucunu birlikte dikkate alır. Kullanıcı istediği grubu kendisi ana konu seçebilir. Eski aktif konu ve bütün kişisel kelimeler/notlar/sonuçlar korunur; kelime hedefleri ve soru türü çalışmaları sürer. Kaynak seçimi ilk geçişte bu listeye ayarlanır. Başlıklar tam sınav kapsamı veya resmî konu sıklığı iddiası değildir.
+Günlük plan listedeki ilk eksik video ile ilerler. Dersi tamamlamak izledim işaretini ve görev tamamlamasını birlikte saklar; soru başarısı eşiği aranmaz. Süre kalırsa sıradaki video aynı gün açılır. Kelime çalışması ve kişisel defter korunur.

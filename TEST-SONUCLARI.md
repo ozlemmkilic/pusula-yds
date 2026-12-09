@@ -19,3 +19,7 @@
 ## GitHub Pages hazırlığı
 
 28 otomatik test ve TypeScript kontrolü başarılı. Depo alt yolu `/pusula-yds` ile üretim derlemesi başarılı; HTML içindeki 10 JavaScript/CSS bağlantısının doğru ön ekle üretildiği ve dosyalarının varlığı kontrol edildi. Yerel normal derleme de yeniden oluşturuldu. Yedek dosyası geçerlilik ve aktarım testleri eklendi. Kişisel profil varsayılanı boştur; statik yayında login düğmeleri gösterilmez. GitHub Actions henüz uzak hesapta çalıştırılmadı.
+
+## Sıralı günlük video planı · 9 Aralık 2026
+
+56 otomatik test, TypeScript kontrolü ve statik üretim derlemesi başarılı. Testler aynı konudaki sonraki videoya geçişi, modül sonu testinden sonraki konuya puansız geçişi, günlük süre sınırını, eski/farklı video görevinin reddini, çift tamamlamayı, bütün videoların bitmesini ve kelime hedefinin korunmasını kapsar. Ayrı localhost örnek alanında Ders 1 tamamlandıktan sonra Ders 2 açıldı; yenileme sonrası 1/41 izledim kaydı korundu. Yol haritasından günlük plana dönüş kontrol edildi. Gerçek kişisel çalışma verileri test için değiştirilmedi.

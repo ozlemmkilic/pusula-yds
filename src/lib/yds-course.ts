@@ -30,7 +30,8 @@ const rows=[
 export const courseLessons=rows.map(([id,title],i)=>({id,title,order:i+1,topicId:courseModules.find(m=>i+1>=m.start&&i+1<=m.end)!.topicId,url:`https://www.youtube.com/watch?v=${id}&list=${COURSE_PLAYLIST_ID}&index=${i+1}`,test:/test/i.test(title)}));
 export const courseGrammarOrder=courseModules.map(m=>m.topicId);
 export function lessonsForTopic(topicId:string){return courseLessons.filter(v=>v.topicId===(topicId==='adverbial'?'conjunctions':topicId));}
-export function nextTopicLesson(s:State,topicId:string){const lessons=lessonsForTopic(topicId);return lessons.find(v=>!s.watchedLessonIds?.includes(v.id))??lessons[0];}
+export function nextTopicLesson(s:State,topicId:string){const lessons=lessonsForTopic(topicId);return lessons.find(v=>!s.watchedLessonIds?.includes(v.id));}
+export const nextCourseLesson=(s:State)=>courseLessons.find(v=>!s.watchedLessonIds?.includes(v.id));
 export function markLessonWatched(s:State,id:string,watched:boolean):State{
  if(!courseLessons.some(v=>v.id===id))throw Error('Ders bulunamadı.');
  const ids=new Set(s.watchedLessonIds??[]);if(watched)ids.add(id);else ids.delete(id);
