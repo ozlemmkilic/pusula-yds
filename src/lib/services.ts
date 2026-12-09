@@ -1,5 +1,6 @@
 import type { State, Mastery, Topic, Task, Completion, Attempt, Resource, ResourceRole } from './types';
 import { topics, resources } from './catalog';
+import { courseGrammarOrder, nextTopicLesson, lessonsForTopic, COURSE_RESOURCE_ID } from './yds-course';
 import { isVocabularyTask, wordTargetForMinutes } from './vocabulary-rules';
 export const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export const addDays=(date:string,n:number)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
@@ -11,8 +12,9 @@ export function roleForTopic(topicId:string):ResourceRole {const t=topics.find(t
 export function selectResource(topicId:string,custom:Resource[],state?:State):Resource|undefined {
  const role=roleForTopic(topicId),all=[...custom,...resources];
  if(role==='vocabulary')return undefined;
+ if(role==='grammar'&&state?.preferredResources?.grammar===COURSE_RESOURCE_ID)return resources.find(r=>r.id===COURSE_RESOURCE_ID);
  const own=custom.find(r=>r.owned&&r.topicIds.includes(topicId));if(own)return own;
- const preferred=state?.preferredResources?.[role];const explicit=all.find(r=>r.id===preferred&&r.topicIds.includes(topicId));if(explicit)return explicit;
+ const preferred=state?.preferredResources?.[role]??(role==='grammar'?COURSE_RESOURCE_ID:undefined);const explicit=all.find(r=>r.id===preferred&&r.topicIds.includes(topicId));if(explicit)return explicit;
  const foundation=state?.profile?['A1','A2','Bilmiyorum'].includes(state.profile.level)||(state.profile.current??0)<55:false;
  const choices=resources.filter(r=>r.topicIds.includes(topicId)&&r.verified&&r.access!=='membership'&&r.access!=='unverified');
  return choices.sort((a,b)=>{const rank=(r:Resource)=>(r.role&&r.role!==role?100:0)+(r.foundation===true&&!foundation?50:0)+(r.foundation===true&&foundation?-10:0)+(r.rank??20);return rank(a)-rank(b);})[0];
@@ -27,20 +29,21 @@ export function priority(topic:Topic,state:State,date:string){
  const targetWeight=p.target>=80?(topic.difficulty/3)*.15:(4-topic.difficulty)/3*.15;
  return .35*topic.importance+.30*gap+.18*due+.10*urgency*gap+targetWeight+(p.weak.includes(topic.id)?.12:0)+.07*speed-.13*recent;
 }
-const grammarOrder=['sentence','tenses','modals','passive','gerunds','conjunctions','adverbial','pronouns','relative','noun','conditionals','prepositions','quantifiers','comparatives'];
+const grammarOrder=courseGrammarOrder;
 const isGrammar=(id:string)=>topics.some(t=>t.id===id&&t.category==='Grammar');
 const learnedTopic=(s:State,id:string)=>!!s.mastery[id]&&s.mastery[id].total>=5&&s.mastery[id].correct/s.mastery[id].total>=.7;
+const finishedCourseTopic=(s:State,id:string)=>learnedTopic(s,id)&&lessonsForTopic(id).every(v=>s.watchedLessonIds?.includes(v.id));
 export function grammarFocus(state:State,date:string):Topic|undefined{
- const eligible=topics.filter(t=>t.category==='Grammar'&&t.prerequisites.every(id=>(masteryScore(state.mastery[id],date)??0)>=50));
- const active=topics.find(t=>t.id===state.activeTopicId&&t.category==='Grammar');if(active&&!learnedTopic(state,active.id))return active;
- if(active&&learnedTopic(state,active.id)){const next=grammarOrder.slice(grammarOrder.indexOf(active.id)+1).map(id=>eligible.find(t=>t.id===id)).find(t=>t&&!learnedTopic(state,t.id));if(next)return next;}
- const pending=state.tasks.filter(t=>t.date<=date&&t.kind==='learn'&&eligible.some(x=>x.id===t.topicId)&&!state.completions.some(c=>c.task.id===t.id)&&!learnedTopic(state,t.topicId)).sort((a,b)=>b.date.localeCompare(a.date));
+ const eligible=topics.filter(t=>t.category==='Grammar'&&grammarOrder.includes(t.id)&&t.prerequisites.every(id=>(masteryScore(state.mastery[id],date)??0)>=50));
+ const active=topics.find(t=>t.id===state.activeTopicId&&t.category==='Grammar'&&grammarOrder.includes(t.id));if(active&&!finishedCourseTopic(state,active.id))return active;
+ if(active&&finishedCourseTopic(state,active.id)){const next=grammarOrder.slice(grammarOrder.indexOf(active.id)+1).map(id=>eligible.find(t=>t.id===id)).find(t=>t&&!finishedCourseTopic(state,t.id));if(next)return next;}
+ const pending=state.tasks.filter(t=>t.date<=date&&t.kind==='learn'&&eligible.some(x=>x.id===t.topicId)&&!state.completions.some(c=>c.task.id===t.id)&&!finishedCourseTopic(state,t.topicId)).sort((a,b)=>b.date.localeCompare(a.date));
  if(pending[0])return eligible.find(t=>t.id===pending[0].topicId);
- const last=[...state.completions].filter(c=>c.at<=date&&isGrammar(c.task.topicId)&&c.task.kind==='learn').sort((a,b)=>b.at.localeCompare(a.at)).find(c=>!learnedTopic(state,c.task.topicId));
+ const last=[...state.completions].filter(c=>c.at<=date&&isGrammar(c.task.topicId)&&c.task.kind==='learn').sort((a,b)=>b.at.localeCompare(a.at)).find(c=>!finishedCourseTopic(state,c.task.topicId));
  if(last&&eligible.some(t=>t.id===last.task.topicId))return eligible.find(t=>t.id===last.task.topicId);
- const completed=[...state.completions].reverse().filter(c=>c.at<=date&&c.task.kind==='learn'&&isGrammar(c.task.topicId)&&learnedTopic(state,c.task.topicId)).sort((a,b)=>b.at.localeCompare(a.at))[0];
- if(completed){const index=grammarOrder.indexOf(completed.task.topicId),next=grammarOrder.slice(index+1).map(id=>eligible.find(t=>t.id===id)).find(t=>t&&!learnedTopic(state,t.id));if(next)return next;}
- return eligible.find(t=>state.profile?.weak.includes(t.id)&&!learnedTopic(state,t.id))??grammarOrder.map(id=>eligible.find(t=>t.id===id)).find(t=>t&&!learnedTopic(state,t.id));
+ const completed=[...state.completions].reverse().filter(c=>c.at<=date&&c.task.kind==='learn'&&isGrammar(c.task.topicId)&&finishedCourseTopic(state,c.task.topicId)).sort((a,b)=>b.at.localeCompare(a.at))[0];
+ if(completed){const index=grammarOrder.indexOf(completed.task.topicId),next=grammarOrder.slice(index+1).map(id=>eligible.find(t=>t.id===id)).find(t=>t&&!finishedCourseTopic(state,t.id));if(next)return next;}
+ return eligible.find(t=>state.profile?.weak.includes(t.id)&&!finishedCourseTopic(state,t.id))??grammarOrder.map(id=>eligible.find(t=>t.id===id)).find(t=>t&&!finishedCourseTopic(state,t.id));
 }
 export function startStudyTopic(s:State,topicId:string,date:string,kind:Task['kind']='learn'):State{return kind==='learn'&&isGrammar(topicId)&&s.activeTopicId!==topicId?replan({...s,activeTopicId:topicId},date):s;}
 export function planDay(state:State,date:string):Task[]{
@@ -56,11 +59,11 @@ export function planDay(state:State,date:string):Task[]{
   const minutes=Math.min(preferred,remaining),questions=vocabulary?0:kind==='learn'?Math.max(3,Math.floor(minutes/4)):Math.max(2,Math.floor(minutes/2));
   const unit=resource?.owned?state.completions.filter(c=>c.task.resourceId===resource.id&&c.task.kind==='learn').length%(resource.units||1)+1:0;
   const title=vocabulary?'Kelime çalışması':`${topic.name} · ${kind==='learn'?'konuya devam':kind==='review'?'kısa tekrar':'soru pratiği'}`;
-  tasks.push({id:`${date}:${topic.id}:${kind}`,date,topicId:topic.id,kind,title:unit?`${title} · bölüm ${unit}/${resource?.units||1}`:title,minutes,questions,reason,...(resource?{resourceId:resource.id}:{}),...(vocabulary?{wordTarget:wordTargetForMinutes(capacity)}:{})});remaining-=minutes;
+  tasks.push({id:`${date}:${topic.id}:${kind}`,date,topicId:topic.id,kind,title:unit?`${title} · bölüm ${unit}/${resource?.units||1}`:title,minutes,questions,reason,...(resource?{resourceId:resource.id}:{}),...(kind==='learn'&&resource?.id===COURSE_RESOURCE_ID&&nextTopicLesson(state,topic.id)?{courseLessonId:nextTopicLesson(state,topic.id)!.id}:{}),...(vocabulary?{wordTarget:wordTargetForMinutes(capacity)}:{})});remaining-=minutes;
  }
  if(!tasks.some(isVocabularyTask))append(topics.find(t=>t.id==='academic')!,'learn',Math.min(15,Math.max(5,Math.floor(capacity/3))),`Günlük çalışma süren ${capacity} dakika. Her 3 dakika için 1 yeni kelime: ${wordTargetForMinutes(capacity)} kelimeyi anlamlarıyla ekleyerek tamamla.`);
  const focus=grammarFocus(state,date),studiedToday=tasks.some(t=>isGrammar(t.topicId)&&t.kind!=='review');
- if(focus&&!studiedToday){const resource=selectResource(focus.id,state.resources,state);const dueOther=ranked.some(t=>t.id!==focus.id&&!isVocabularyTask({topicId:t.id})&&state.mastery[t.id]?.total&&state.mastery[t.id].due<=date);append(focus,'learn',resource?.owned?resource.minutes:capacity>=60?Math.min(90,Math.max(40,remaining-(dueOther?10:0)-25)):25,'Bugünün ana konusu. Yarım kalan veya başladığın konu korunur; yeterli soru sonucu oluşmadan başka yeni grammar konusuna geçilmez.');}
+ if(focus&&!studiedToday){const resource=selectResource(focus.id,state.resources,state);const dueOther=ranked.some(t=>t.id!==focus.id&&!isVocabularyTask({topicId:t.id})&&state.mastery[t.id]?.total&&state.mastery[t.id].due<=date);append(focus,'learn',resource?.owned?resource.minutes:capacity>=60?Math.min(90,Math.max(40,remaining-(dueOther?10:0)-25)):25,'Bugünün ana konusu. Yarım kalan veya başladığın konu korunur; konudaki videolar ve yeterli soru sonucu tamamlanmadan başka yeni grammar konusuna geçilmez.');}
  const review=ranked.find(t=>!isVocabularyTask({topicId:t.id})&&t.id!==focus?.id&&state.mastery[t.id]?.total&&state.mastery[t.id].due<=date&&!tasks.some(x=>x.topicId===t.id));
  if(review&&remaining>=10)append(review,'review',10,'Önceden çalıştığın konu için kısa tekrar. Ana konunun yerine yeni konu açılmaz.');
  if(capacity>=60&&remaining>=15){const practice=ranked.find(t=>t.category==='Soru türü'&&!isVocabularyTask({topicId:t.id})&&!tasks.some(x=>x.topicId===t.id));if(practice)append(practice,'practice',25,'Ana konu ve tekrarın ardından, kalan sürede tek bir soru türünde pratik.');}
@@ -96,7 +99,7 @@ export function completeTask(s:State,c:Completion):State{
  if(isVocabularyTask(c.task)){const target=s.tasks.find(t=>t.id===c.task.id)?.wordTarget??c.task.wordTarget;if(!target||s.words.filter(w=>w.origin==='personal'&&w.addedForTask===c.task.id&&w.word.trim()&&w.meaning.trim()).length<target)throw Error('Kelime görevini gerekli yeni kelimeleri anlamlarıyla ekleyerek tamamla.');if(c.correct||c.wrong)throw Error('Kelime eklemek soru başarısı olarak kaydedilemez.');}
  if(![c.correct,c.wrong,c.minutes].every(Number.isFinite)||c.correct<0||c.wrong<0||!Number.isInteger(c.correct)||!Number.isInteger(c.wrong)||c.minutes<=0)throw Error('Geçerli soru sayısı ve süre girin.');
  const date=c.at;let next=recordPerformance(s,c.task.topicId,c.correct,c.correct+c.wrong,c.minutes,date);
- next={...next,completions:[...next.completions,c]};if(next.activeTopicId===c.task.topicId&&learnedTopic(next,c.task.topicId)){const {activeTopicId:_,...rest}=next;next=rest;}return replan(next,date);
+ next={...next,completions:[...next.completions,c]};if(next.activeTopicId===c.task.topicId&&finishedCourseTopic(next,c.task.topicId)){const {activeTopicId:_,...rest}=next;next=rest;}return replan(next,date);
 }
 export const examScore=(a:Attempt)=>{const total=a.rows.reduce((n,r)=>n+r.correct+r.wrong+r.blank,0);return total?Math.round(10000*a.rows.reduce((n,r)=>n+r.correct,0)/total)/100:null;};
 export function recordExam(s:State,a:Attempt,planDate=a.date):State{if(s.attempts.some(x=>x.id===a.id))return s;let next=s;for(const r of a.rows){next=recordPerformance(next,r.topicId,r.correct,r.correct+r.wrong+r.blank,a.minutes*(r.correct+r.wrong+r.blank)/Math.max(1,a.rows.reduce((n,r)=>n+r.correct+r.wrong+r.blank,0)),a.date);}return replan({...next,attempts:[...next.attempts,a]},planDate);}

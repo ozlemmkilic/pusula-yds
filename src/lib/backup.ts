@@ -29,5 +29,7 @@ export function parseBackup(raw:string):State{
  if(!(s.words as Record<string,unknown>[]).every(w=>['notebookNote','personalExample','essentialMeaning'].every(k=>w[k]===undefined||text(w[k]))&&(w.learnedAt===undefined||date(w.learnedAt))))fail();
  if(s.activeTopicId!==undefined&&!text(s.activeTopicId))fail();
  if(s.studyNotes!==undefined&&!list(s.studyNotes,n=>text(n.id)&&text(n.topicId)&&text(n.title)&&text(n.body)&&typeof n.createdAt==='string'&&Number.isFinite(Date.parse(n.createdAt))&&typeof n.updatedAt==='string'&&Number.isFinite(Date.parse(n.updatedAt))))fail();
+ if(s.watchedLessonIds!==undefined&&!strings(s.watchedLessonIds))fail();
+ if(s.courseVersion!==undefined&&s.courseVersion!==1)fail();
  return upgradeContent(s as unknown as State);
 }

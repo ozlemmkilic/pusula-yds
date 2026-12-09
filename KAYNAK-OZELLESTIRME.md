@@ -14,6 +14,14 @@ Plan tek ana grammar konusunu korur. Başlanan/yarım kalan konu kısa günlerde
 
 Konu çalışma defteri başlık/konu/not alanlarıyla kişisel kayıtları saklar. Menü, görev kartı, çalışma penceresi ve takvimden ilgili konu defterine gidilir. Kaydedilen notlar JSON yedeğine dahil edilir; kaydedilmemiş taslak yalnızca o tarayıcıda tutulur. Uygulama kişisel notları veya kelimeleri GitHub’a göndermez.
 
-51 otomatik test plan sürekliliğini, tek günlük kelime görevini, ortak kelime ilerlemesini, aktarım doğrulamasını, defter düzenleme ve yedek geri yüklemeyi kapsar. Yerel tarayıcıda iki sayfalı XLSX, ters sütun eşleştirme, yinelenen/eksik satırlar ve hedef tamamlanması kontrol edildi.
+56 otomatik test plan sürekliliğini, tek günlük kelime görevini, ortak kelime ilerlemesini, aktarım doğrulamasını, defter düzenleme ve yedek geri yüklemeyi kapsar. Yerel tarayıcıda iki sayfalı XLSX, ters sütun eşleştirme, yinelenen/eksik satırlar ve hedef tamamlanması kontrol edildi.
 
 İçerik sürümü 5 geçişinde aynı gün eski akışta kaydedilen kelime çalışması için bir defalık tamamlama korunur; soru başarısı ve çalışma süresi uydurulmaz.
+
+## Murat Gültekin YDS oynatma listesi
+
+Kullanıcının seçtiği Benim Hocam / Murat Gültekin “2026 / YDS - İngilizce - Konu Anlatım Videoları” listesi ana konu kaynağıdır: https://www.youtube.com/playlist?list=PL5kIOunpmSBN3fugrLNgAV_OVZSs4ogZu
+
+9 Aralık 2026 tarihinde görünen 41 video bağlantısı ve sırası kontrol edildi; içeriklerin tamamı izlenmedi. Yol haritası 11 grubu liste sırasıyla sunar: Pronouns, Tenses, Modals, Passive, Conditionals/Wish, Adjectives/Adverbs, Relative, Adverbial/Conjunctions, Noun, Quantifiers, Gerunds/Infinitives. Grammar sıfat/zarf başlığı kelime listelerinden ayrı kimliktedir.
+
+Her derste video bağlantısı ve izledim işareti; her konuda defter ve günlük ana konu seçimi bulunur. İzledim işaretleri yedeğe dahil edilir; soru başarısı veya hâkimiyet puanı üretmez. Otomatik konu ilerlemesi konudaki videoların tamamlanmasını ve yeterli soru sonucunu birlikte dikkate alır. Kullanıcı istediği grubu kendisi ana konu seçebilir. Eski aktif konu ve bütün kişisel kelimeler/notlar/sonuçlar korunur; kelime hedefleri ve soru türü çalışmaları sürer. Kaynak seçimi ilk geçişte bu listeye ayarlanır. Başlıklar tam sınav kapsamı veya resmî konu sıklığı iddiası değildir.

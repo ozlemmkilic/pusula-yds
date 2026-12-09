@@ -1,4 +1,5 @@
 import type { Word, State } from './types';
+import { COURSE_RESOURCE_ID } from './yds-course';
 export const CONTENT_VERSION=5;
 export const decks=[
  {id:'foundation',name:'Temel kelime köprüsü',sourceId:'oxford-foundation',description:'Oxford 3000 yaklaşımıyla temel eksikleri kapatan küçük bir seçki. Kelime bazında CEFR etiketi atanmadı.',order:1},
@@ -111,9 +112,9 @@ export function mergeWordCatalog(existing:Word[],additions=curatedWords):Word[]{
  return [...map.values()];
 }
 export function upgradeContent(s:State):State{
- const preferredResources={...s.preferredResources};delete preferredResources.vocabulary;
+ const preferredResources={...s.preferredResources};delete preferredResources.vocabulary;if(s.courseVersion!==1)preferredResources.grammar=COURSE_RESOURCE_ID;
  const words=s.words.map(w=>{if(w.origin)return w;const personal=w.deckId==='personal'||!!w.notebookNote||!!w.personalExample||(!w.sourceIds?.length&&!['assess','evidence','significant','maintain','approach','contribute','although','whereas'].includes(w.id));return {...w,origin:personal?'personal' as const:'catalog' as const};});
- return {...s,contentVersion:CONTENT_VERSION,studyNotes:s.studyNotes??[],preferredResources,words};
+ return {...s,contentVersion:CONTENT_VERSION,courseVersion:1,studyNotes:s.studyNotes??[],preferredResources,words};
 }
 export function suggestedDeck(_s:State){return 'essential';}
 export function wordQueue(words:Word[],date:string,deckId='all',limit=12):Word[]{const selected=words.filter(w=>deckId==='all'||(w.deckId??'starter')===deckId);const due=selected.filter(w=>w.reviews>0&&w.due<=date).sort((a,b)=>a.due.localeCompare(b.due));const fresh=selected.filter(w=>w.reviews===0&&w.due<=date);const introduced=words.filter(w=>w.introducedAt===date).length;return [...due,...fresh.slice(0,Math.max(0,limit-introduced))];}

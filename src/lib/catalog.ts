@@ -1,6 +1,7 @@
 import type { Topic, Resource, Word, State, Profile } from './types';
 import { curatedResources } from './curated-resources';
 import { mergeWordCatalog } from './word-decks';
+import { COURSE_URL, COURSE_RESOURCE_ID, COURSE_CHECKED, courseGrammarOrder } from './yds-course';
 export const VERIFIED = '2026-12-05';
 export const BOOKLET = 'https://dokuman.osym.gov.tr/pdfdokuman/2025/YDS-INGILIZCE/yds_ing_kitapcik05072025.pdf';
 export const GUIDE = 'https://dokuman.osym.gov.tr/pdfdokuman/2026/YDS-1/kilavuz_yd1d18022026.pdf';
@@ -18,6 +19,7 @@ const grammar = [
  ['quantifiers','Quantifiers','Much & many,Few & little,Some & any','',1,80,0.5],
  ['pronouns','Pronouns','Subject,Object,Relative pronouns','',1,60,0.5],
  ['comparatives','Comparatives','Comparison,Superlatives,Parallel structures','',2,90,0.6],
+ ['adjective-adverb-grammar','Adjectives & Adverbs','Adjective positions,Adverb forms,Comparison','tenses',2,120,0.7],
  ['sentence','Sentence Structure','Subject & verb,Articles,Word order','',1,90,0.8]
 ] as const;
 const vocab = [ ['academic','Akademik kelimeler','Research,Education,Environment'],['verbs','Fiiller','Meaning,Verb patterns'],['adjectives','Sıfatlar','Word formation,Descriptions'],['adverbs','Zarflar','Degree,Frequency'],['phrasal','Phrasal verbs','Separable,Inseparable'],['collocations','Collocations','Verb + noun,Adjective + noun'],['synonyms','Eş anlamlı kelimeler','Paraphrasing,Context'],['context','Bağlamda kelime','Inference,Word families'] ];
@@ -30,6 +32,7 @@ export const topics: Topic[] = [
 export const topicName = (id:string)=> topics.find(t=>t.id===id)?.name ?? id;
 export const resources: Resource[] = [
  ...curatedResources,
+ {id:COURSE_RESOURCE_ID,name:'2026 YDS · Murat Gültekin · 41 derslik konu anlatımı',provider:'Benim Hocam / Murat Gültekin',url:COURSE_URL,topicIds:[...courseGrammarOrder,'adverbial'],level:'YDS',minutes:25,paid:false,type:'YouTube oynatma listesi',verified:COURSE_CHECKED,role:'grammar',rank:0,access:'open',note:'Kullanıcının seçtiği ana konu anlatım serisi. Başlıklar ve 41 dersin sırası kontrol edildi; videoların tamamı izlenmedi. Kelime ve soru türü çalışmaları ayrıca sürer.'},
  {id:'bc-grammar',name:'B1–B2 Grammar: anlatım ve alıştırmalar',provider:'British Council',url:'https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2',topicIds:grammar.map(g=>g[0]),level:'B1–B2',minutes:25,paid:false,type:'Konu anlatımı',verified:VERIFIED,role:'grammar',rank:2,access:'open'},
  {id:'uefap',name:'Akademik kelime alıştırmaları',provider:'UEfAP',url:'https://www.uefap.org/vocabulary-selecting-exercises/',topicIds:vocab.map(v=>v[0]),level:'B1–C1',minutes:15,paid:false,type:'Kelime / alıştırma',verified:VERIFIED,role:'vocabulary',rank:9,access:'open'},
  {id:'osym',name:'2025 YDS İngilizce · yayımlanan %10',provider:'ÖSYM',url:BOOKLET,topicIds:distribution.map(d=>d[0]),level:'YDS',minutes:25,paid:false,type:'Resmî soru kitapçığı',verified:VERIFIED,role:'practice',rank:3,access:'open'},
@@ -38,5 +41,5 @@ export const resources: Resource[] = [
 export const starterWords: Word[] = [
  ['assess','değerlendirmek','Researchers assess the quality of the evidence.'],['evidence','kanıt','The evidence supports the new theory.'],['significant','önemli; anlamlı','The study found a significant difference.'],['maintain','sürdürmek; korumak','Regular practice helps maintain progress.'],['approach','yaklaşım','We need a different approach to the problem.'],['contribute','katkıda bulunmak','Many factors contribute to successful learning.'],['although','-e rağmen','Although the task was difficult, she completed it.'],['whereas','oysa; iken','Some plants need sunlight, whereas others prefer shade.']
 ].map(([word,meaning,example])=>({id:word,word,meaning,example,stage:0,due:'2000-01-01',reviews:0}));
-export const emptyState=():State=>({version:1,profile:null,mastery:{},tasks:[],completions:[],resources:[],attempts:[],mistakes:[],words:[],studyNotes:[],demo:false,contentVersion:5,preferredResources:{},vocabularySettings:{sessionSize:20},vocabularyTests:[]});
+export const emptyState=():State=>({version:1,profile:null,mastery:{},tasks:[],completions:[],resources:[],attempts:[],mistakes:[],words:[],studyNotes:[],demo:false,contentVersion:5,courseVersion:1,preferredResources:{grammar:COURSE_RESOURCE_ID},vocabularySettings:{sessionSize:20},vocabularyTests:[]});
 export const defaultProfile=(date:string):Profile=>({name:'',current:null,target:75,examDate:date,level:'B1',days:[1,2,3,4,5,6],minutes:{0:0,1:90,2:90,3:90,4:90,5:90,6:120},weak:[],previous:''});
